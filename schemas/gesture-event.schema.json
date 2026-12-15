@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/gesture-event.schema.json",
+  "title": "BluetoothRfcommGestureEvent",
+  "description": "Normalized touch-gesture telemetry event decoded from RFCOMM UUID 0000079a-d102-11e1-9b23-00025b00a5a5 (0x04 0x02 ... 0xF1 frames).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "timestamp",
+    "serviceUuid",
+    "side",
+    "sideCode",
+    "gesture",
+    "gestureCode",
+    "actionCode",
+    "actionName",
+    "interTapGaps",
+    "rawHex"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Local or UTC timestamp when the RFCOMM frame was read."
+    },
+    "serviceUuid": {
+      "type": "string",
+      "const": "0000079a-d102-11e1-9b23-00025b00a5a5"
+    },
+    "side": {
+      "type": "string",
+      "enum": ["left", "right", "unknown"]
+    },
+    "sideCode": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "description": "Byte offset 10 (0x01=left, 0x02=right)."
+    },
+    "gesture": {
+      "type": "string",
+      "enum": ["single_tap", "double_tap", "triple_tap", "hold", "unknown"]
+    },
+    "gestureCode": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "description": "Byte offset 12 (0x01=single, 0x02=double, 0x03=triple, 0x06=hold)."
+    },
+    "actionCode": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255,
+      "description": "Byte offset 13 (e.g. 0x01, 0x03, 0x05, 0x06, 0x0B, 0x0C, 0x11)."
+    },
+    "actionName": {
+      "type": "string",
+      "enum": [
+        "single_tap",
+        "voice_assistant",
+        "previous_track",
+        "next_track",
+        "volume_up",
+        "volume_down",
+        "game_mode",
+        "unknown"
+      ]
+    },
+    "interTapGaps": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535
+      },
+      "description": "Trailing little-endian uint16 intervals from bytes 15..end (0 for single/hold, 1 for double, 2 for triple)."
+    },
+    "rawHex": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{2}(-[0-9A-F]{2})*$"
+    }
+  }
+}
